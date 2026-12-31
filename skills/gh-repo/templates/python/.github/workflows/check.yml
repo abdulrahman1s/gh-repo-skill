@@ -1,0 +1,73 @@
+name: Check
+on:
+  pull_request:
+  workflow_dispatch:
+  # release.yml runs it for main.
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  lint:
+    name: Format and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - run: uv run --locked ruff format --check
+      - run: uv run --locked ruff check
+
+  test:
+    name: Test (${{ matrix.platform }}, Python ${{ matrix.python }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+@platforms@
+          - { platform: linux-x86_64, runner: ubuntu-latest, python: "3.12" } # if linux-x86_64
+          - { platform: linux-x86_64, runner: ubuntu-latest, python: "3.13" } # if linux-x86_64
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: ${{ matrix.planned || false }}
+    timeout-minutes: 20
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - run: uv run --locked pytest
+
+  nix:
+    name: Nix (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+@nix_platforms@
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: ${{ matrix.planned || false }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/nix
+      - run: nix fmt -- --ci
+      - run: nix flake check --print-build-logs
+
+  workflows:
+    name: Workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816 # v2.3.0

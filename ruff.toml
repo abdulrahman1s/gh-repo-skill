@@ -1,0 +1,7 @@
+line-length = 120
+target-version = "py312"
+# Checked in the projects made from it (tests/generate.py).
+extend-exclude = ["skills/gh-repo/templates/python"]
+
+[lint]
+extend-select = ["B", "I", "SIM", "UP"]

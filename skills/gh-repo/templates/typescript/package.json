@@ -1,0 +1,19 @@
+{
+  "name": "@name@",
+  "version": "0.0.0",
+  "private": true,
+  "description": "@description@",
+  "repository": "github:@owner@/@name@",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "bin": "./dist/main.js",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc --project tsconfig.build.json",
+    "format": "biome check --write .",
+    "lint": "biome ci .",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  }
+}

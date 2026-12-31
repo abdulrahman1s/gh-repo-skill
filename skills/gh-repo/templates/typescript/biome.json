@@ -1,0 +1,5 @@
+{
+  "files": { "includes": ["src/**", "*.json"] },
+  "formatter": { "indentStyle": "space" },
+  "json": { "formatter": { "expand": "auto" } }
+}

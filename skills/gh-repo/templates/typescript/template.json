@@ -1,0 +1,15 @@
+{
+  "summary": "TypeScript package or command for Node.js",
+  "version_files": ["package.json", "package-lock.json"],
+  "setup": [
+    ["npm", "install", "--save-dev", "@biomejs/biome", "@types/node", "typescript"],
+    ["npm", "run", "format"]
+  ],
+  "checks": [
+    ["npm", "run", "lint"],
+    ["npm", "run", "typecheck"],
+    ["npm", "test"]
+  ],
+  "matrix": { "node": 26 },
+  "nix_tools": ["nodejs"]
+}

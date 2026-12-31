@@ -1,0 +1,13 @@
+{
+  "summary": "Rust program",
+  "version_files": ["Cargo.toml", "Cargo.lock"],
+  "setup": [
+    ["cargo", "generate-lockfile"]
+  ],
+  "checks": [
+    ["cargo", "fmt", "--check"],
+    ["cargo", "clippy", "--locked", "--all-targets", "--", "--deny", "warnings"],
+    ["cargo", "test", "--locked"]
+  ],
+  "nix_tools": ["clippy", "rust-analyzer", "rustfmt"]
+}

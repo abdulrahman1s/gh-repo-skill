@@ -1,0 +1,25 @@
+[project]
+name = "@name@"
+version = "0.0.0"
+description = "@description@"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/@owner@/@name@"
+
+[project.scripts]
+@name@ = "@module@:main"
+
+[build-system]
+requires = ["uv_build"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+extend-select = ["B", "I", "SIM", "UP"]

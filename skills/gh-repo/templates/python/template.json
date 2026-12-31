@@ -1,0 +1,14 @@
+{
+  "summary": "Python package or command, with uv",
+  "version_files": ["pyproject.toml", "uv.lock"],
+  "setup": [
+    ["uv", "add", "--dev", "--no-sync", "pytest", "ruff"]
+  ],
+  "checks": [
+    ["uv", "run", "--locked", "ruff", "format", "--check"],
+    ["uv", "run", "--locked", "ruff", "check"],
+    ["uv", "run", "--locked", "pytest"]
+  ],
+  "matrix": { "python": "3.14" },
+  "nix_tools": ["uv"]
+}
