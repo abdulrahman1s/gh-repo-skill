@@ -11,6 +11,9 @@ found *and* for the step after it to be faster. Then change something small and 
 | Rust libraries in Nix | `nix/libraries.nix` and `.github/actions/nix` | In the Rust template |
 | Other Nix packages | Nothing: they come from cache.nixos.org, as fast as from GitHub's cache | |
 
+The CI of this skill runs the samples of the templates twice with the same content: each of these caches was found and used the second
+time, on all platforms of the template. The samples have next to no dependencies, so that shows that they work, not what they save.
+
 - Pull requests can read caches of `main`, but not those of each other. So save on `main` only.
 - GitHub keeps 10 GB for a repository and drops what was not used for a week. A big cache pushes out the useful ones.
 - The key is a hash of what the content is made of: the lock file, the platform and the compiler.
@@ -24,6 +27,7 @@ Nix compiles a Rust package in one step, with all libraries, each time something
 derivation of their own, which depends on `Cargo.lock` but not on the code or the version. `.github/actions/nix` keeps only
 that result, as a small binary cache in a folder (`nix copy --to file://…`), under its store hash. The same idea works for others
 that compile dependencies; [crane](https://crane.dev) does it for Rust workspaces.
+Test it by changing one line of the program and building with `--print-build-logs`: no library may be compiled again.
 
 Measured on a second run with a hit in [task-window](https://github.com/abdulrahman1s/task-window), a desktop program with about
 37 MB of compiled libraries: its build took 65 instead of 86 seconds on x86 and 49 instead of 94 on ARM, and the check of the
