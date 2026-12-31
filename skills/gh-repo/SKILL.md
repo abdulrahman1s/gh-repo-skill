@@ -9,7 +9,7 @@ description: >-
 license: MIT
 compatibility: Needs git, gh (signed in), Python 3.12 or newer and internet access. Nix is optional but recommended.
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # GitHub repository
