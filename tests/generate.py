@@ -28,7 +28,9 @@ def run(*command: str, cwd: Path) -> None:
     # npm is a script on Windows, and `bash` there may be the one of WSL.
     program = shutil.which(command[0])
     if command[0] == "bash" and os.name == "nt":
-        program = str(Path(shutil.which("git")).parent.parent / "bin/bash.exe")
+        program = next(
+            str(up / "bin/bash.exe") for up in Path(shutil.which("git")).parents if (up / "bin/bash.exe").is_file()
+        )
     if not program:
         sys.exit(f"{command[0]} is not installed")
     subprocess.run([program, *command[1:]], cwd=cwd, check=True)
