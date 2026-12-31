@@ -27,6 +27,7 @@ The versions of its tools are in `.github/release/`, its settings in `.releaserc
 | Failed | |
 | --- | --- |
 | `check`, `build` | No version was given out. Fix it and push |
+| A job says `not acquired by Runner` | GitHub had no machine free within 15 minutes, which happens with macOS. `gh run rerun <run> --failed` |
 | `files`, `publish` | A draft and a tag exist. For a passing problem, `gh run rerun <run> --failed`. Otherwise fix the code as `fix:`, which makes the next version, and delete the draft: `gh release delete v1.2.3` |
 
 ## Summary written by AI
