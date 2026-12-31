@@ -3,6 +3,7 @@
 # (.github/actions/nix). For one package without build.rs; a workspace needs crane.
 {
   lib,
+  stdenv,
   rustPlatform,
   runCommandLocal,
 }:
@@ -18,6 +19,14 @@ let
       [ "name = \"@name@\"\nversion = \"0.0.0\"" ]
       (builtins.readFile file);
   lock = unversioned ../Cargo.lock;
+
+  # On macOS each build has a folder of its own, and Cargo compiles a library again if its
+  # source is somewhere else. So there both steps read the sources from the Nix store.
+  sameSources = lib.optionalString stdenv.hostPlatform.isDarwin ''
+    sed -i 's|^directory = .*|directory = "${sources}"|' "$NIX_BUILD_TOP/.cargo/config.toml"
+    grep -qF '${sources}' "$NIX_BUILD_TOP/.cargo/config.toml"
+  '';
+  sources = rustPlatform.importCargoLock { lockFileContents = lock; };
 
   libraries = rustPlatform.buildRustPackage (
     package
@@ -42,6 +51,7 @@ let
             echo 'fn main() {}' > $out/src/main.rs
           '';
       cargoLock.lockFileContents = lock;
+      preBuild = sameSources;
       installPhase = ''
         find target \( -name '@name@*' -o -name '@module@*' -o -name 'lib@module@*' \) -prune -exec rm -r {} +
         tar -czf $out target
@@ -54,7 +64,7 @@ rustPlatform.buildRustPackage (
   package
   // {
     # Cargo compiles again what is older than its source, which was copied just now.
-    preBuild = ''
+    preBuild = sameSources + ''
       tar -xzf ${libraries}
       touch unpacked
       find target -exec touch -hr unpacked {} +
